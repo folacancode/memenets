@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import * as htmlToImage from 'html-to-image';
+import { WebHaptics } from "web-haptics";
 import { cardsData } from "./cardsData";
 
 const themes = {
@@ -20,15 +21,60 @@ export default function Home() {
   const [isCapturing, setIsCapturing] = useState(false);
   const [isFading, setIsFading] = useState(false);
   const lastVisualTrigger = useRef(0);
+  const hapticsRef = useRef<any>(null);
+
+  useEffect(() => {
+    // Only initialize hardware binding on the client side
+    hapticsRef.current = new WebHaptics();
+  }, []);
+
+  const triggerHaptic = () => {
+    // Only fire hardware vibration if the globally mapped sound hook is active!
+    if (soundOn) {
+      // 1. Fire Physical Motor
+      if (hapticsRef.current) {
+        hapticsRef.current.trigger([{ duration: 10 }], { intensity: 1 });
+      }
+      
+      // 2. Synthesize Audible Mechanical Sound natively
+      try {
+        const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+        if (AudioContextClass) {
+          const ctx = new AudioContextClass();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          
+          // Rigid, low-frequency mechanical snap sound calculation
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(100, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.04);
+          
+          gain.gain.setValueAtTime(0.15, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.04);
+          
+          osc.start(ctx.currentTime);
+          osc.stop(ctx.currentTime + 0.04);
+        }
+      } catch (err) {
+        // Ignore audio errors (e.g. strict browser auto-play blocks)
+      }
+    }
+  };
 
   const handleTransition = (indexUpdater: (prev: number) => number) => {
     // 1. Advance the deck immediately so holding the button skips sequentially perfectly.
     setCardIndex(indexUpdater);
+    
+    // 1b. Rapidly sequence physical haptics confirming the increment mechanically!
+    triggerHaptic();
 
     // 2. ONLY sequence a visual physical cutover if one hasn't been fired recently.
     // This totally isolates rapid-fire key spamming from completely freezing the Tailwind visibility bounds!
     const now = Date.now();
-    if (now - lastVisualTrigger.current < 250) {
+    if (now - lastVisualTrigger.current < 200) {
       return;
     }
     lastVisualTrigger.current = now;
@@ -62,8 +108,6 @@ export default function Home() {
     clone.style.transform = 'none';
     clone.style.position = 'relative';
     clone.style.width = `${cardRef.current.offsetWidth}px`;
-    clone.style.height = 'max-content';
-    clone.style.minHeight = `${cardRef.current.offsetWidth}px`; // Force minimal 1:1 aspect ratio!
 
     // Expand the scrolling body natively
     const scrollDiv = clone.querySelector('.overflow-y-auto') as HTMLDivElement;
@@ -74,9 +118,9 @@ export default function Home() {
 
     const innerCard = clone.querySelector('.overflow-hidden') as HTMLDivElement;
     if (innerCard) {
-      innerCard.classList.remove('overflow-hidden');
+      innerCard.classList.remove('overflow-hidden', 'h-full');
+      // Set to auto temporarily so we can measure the unconstrained inner layout height natively
       innerCard.style.height = 'max-content';
-      innerCard.style.minHeight = `${cardRef.current.offsetWidth}px`;
     }
 
     const btn = clone.querySelector('button');
@@ -85,7 +129,23 @@ export default function Home() {
     wrapper.appendChild(clone);
     document.body.appendChild(wrapper);
 
-    // Wait exactly two animation frames to guarantee layout tree is generated before mapping pixels
+    // Let the layout flow unconditionally into the DOM for measurement tracking
+    await new Promise(r => requestAnimationFrame(r));
+    
+    // Explicit flex stretching override mapping directly to native coordinate sizes
+    if (innerCard) {
+      const targetSize = cardRef.current.offsetWidth;
+      // Precisely hard-map the rigid pixel sizes to force html-to-image to stretch flex children bounds properly!
+      const finalHeight = Math.max(innerCard.scrollHeight, targetSize);
+      
+      clone.style.height = `${finalHeight}px`;
+      clone.style.minHeight = `${finalHeight}px`;
+      
+      innerCard.style.height = `${finalHeight}px`;
+      innerCard.style.minHeight = `${finalHeight}px`;
+    }
+
+    // Wait exactly two animation frames to guarantee the forced dynamic heights flush fully before capturing pixels
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 
     try {
@@ -198,6 +258,7 @@ export default function Home() {
   };
 
   const resetPosition = () => {
+    triggerHaptic();
     physicsState.current.targetX = 0;
     physicsState.current.targetY = 0;
   };
@@ -250,10 +311,24 @@ export default function Home() {
       <header className="absolute top-0 left-0 w-full z-50 pointer-events-none">
         {/* Sound Toggle */}
         <button
-          onClick={() => setSoundOn(!soundOn)}
-          className="absolute top-0 left-0 bg-white border-b-2 border-r-2 border-black p-[10px] h-[52px] flex items-center justify-center uppercase text-sm sm:text-lg font-medium tracking-wide pointer-events-auto"
+          onClick={() => {
+            const nextState = !soundOn;
+            setSoundOn(nextState);
+            // Fire confirmation feedback when strictly toggling it on
+            if (nextState && hapticsRef.current) {
+              hapticsRef.current.trigger([{ duration: 10 }], { intensity: 1 });
+            }
+          }}
+          className="absolute top-0 left-0 bg-white border-b-2 border-r-2 border-black p-[10px] w-[52px] sm:w-auto h-[52px] flex items-center justify-center uppercase text-sm sm:text-lg font-medium tracking-wide pointer-events-auto"
         >
-          [SOUND: {soundOn ? "ON" : "OFF"}]
+          <span className="hidden sm:inline">[SOUND: {soundOn ? "ON" : "OFF"}]</span>
+          <span className="sm:hidden">
+            {soundOn ? (
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+            ) : (
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+            )}
+          </span>
         </button>
 
         {/* Title */}
@@ -264,18 +339,39 @@ export default function Home() {
           &gt;&gt; ANT'S LAWS &lt;&lt;
         </button>
 
-        {/* Theme Swatches */}
+        {/* Theme Swatches Array */}
         <div className="absolute top-0 right-0 flex border-b-2 border-l-2 border-black bg-black pointer-events-auto h-[52px]">
-          {(Object.keys(themes) as ThemeKey[]).map((t) => (
-            <button
-              key={t}
-              onClick={() => setTheme(t)}
-              className={`w-12 h-full sm:w-14 ${themes[t]} flex items-center justify-center`}
-              aria-label={`Change theme to ${t}`}
-            >
-              {theme === t && <div className="w-3 h-3 sm:w-4 sm:h-4 bg-white" />}
-            </button>
-          ))}
+          
+          {/* Mobile Single Loop */}
+          <button
+            onClick={() => {
+              const themeKeys = Object.keys(themes) as ThemeKey[];
+              const nextIndex = (themeKeys.indexOf(theme) + 1) % themeKeys.length;
+              triggerHaptic();
+              setTheme(themeKeys[nextIndex]);
+            }}
+            className={`w-[52px] h-full sm:hidden ${themes[theme]} flex items-center justify-center block`}
+            aria-label="Cycle theme color"
+          >
+            <div className="w-3 h-3 bg-white" />
+          </button>
+
+          {/* Desktop Splitting */}
+          <div className="hidden sm:flex h-full">
+            {(Object.keys(themes) as ThemeKey[]).map((t) => (
+              <button
+                key={t}
+                onClick={() => {
+                  triggerHaptic();
+                  setTheme(t);
+                }}
+                className={`w-14 h-full ${themes[t]} flex items-center justify-center`}
+                aria-label={`Change theme to ${t}`}
+              >
+                {theme === t && <div className="w-4 h-4 bg-white" />}
+              </button>
+            ))}
+          </div>
         </div>
       </header>
 
@@ -291,10 +387,10 @@ export default function Home() {
           onPointerMove={onDragMove}
           onPointerUp={onDragEnd}
           onPointerCancel={onDragEnd}
-          className="touch-none pointer-events-auto select-none hover:cursor-grab active:cursor-grabbing w-[min(62.5vh,90vw)] h-[min(62.5vh,90vw)] shrink-0"
+          className="touch-none pointer-events-auto select-none hover:cursor-grab active:cursor-grabbing shrink-0 w-[90vw] h-[480px] max-h-[70vh] sm:w-[min(62.5vh,90vw)] sm:h-[min(62.5vh,90vw)]"
         >
           <div
-            className={`w-full h-full ${themes[theme]} text-white flex flex-col p-6 sm:p-8 font-[family-name:var(--font-geist)] relative overflow-hidden transition-all duration-200 ease-in-out ${isFading ? 'opacity-0 scale-95 blur-sm translate-y-4' : 'opacity-100 scale-100 blur-0 translate-y-0'}`}
+            className={`w-full h-full ${themes[theme]} text-white flex flex-col p-6 sm:p-8 font-[family-name:var(--font-geist)] relative overflow-hidden transition-all duration-150 ease-in-out ${isFading ? 'opacity-40 scale-95 blur-[1px] translate-y-2' : 'opacity-100 scale-100 blur-0 translate-y-0'}`}
             style={{
               boxShadow: '6px 8px 22px 0px rgba(0,0,0,0.10), 25px 31px 40px 0px rgba(0,0,0,0.09), 58px 70px 55px 0px rgba(0,0,0,0.05), 103px 124px 65px 0px rgba(0,0,0,0.01)'
             }}
@@ -323,7 +419,10 @@ export default function Home() {
               {/* Bottom Button Fixed in Card */}
               <div className="pt-4 flex justify-center shrink-0 w-full relative z-20">
                 <button
-                  onClick={handleDownload}
+                  onClick={() => {
+                    triggerHaptic();
+                    handleDownload();
+                  }}
                   disabled={isCapturing}
                   className="border-2 border-white rounded-full px-6 py-2 text-sm sm:text-base font-medium flex items-center gap-2 hover:bg-white hover:text-black transition-colors disabled:opacity-50"
                 >

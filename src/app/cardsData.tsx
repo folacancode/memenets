@@ -179,7 +179,7 @@ export const cardsData: CardData[] = [
           </li>
           <li className="flex items-start">
             <span className="mr-3">•</span>
-            <span>Breakouts after 3 -5x already</span>
+            <span>Breakouts after 3-5x already</span>
           </li>
         </ul>
       </>
@@ -208,6 +208,32 @@ export const cardsData: CardData[] = [
         </ul>
         <div className="mt-6 text-sm sm:text-base font-medium">
           If you don't secure profit, you will round-trip gains to zero.
+        </div>
+      </>
+    ),
+  },
+  {
+    numberBg: "05",
+    number: "05/09",
+    title: "Stop Loss Rules",
+    content: (
+      <>
+        <ul className="space-y-4 text-sm sm:text-base font-medium mb-6">
+          <li className="flex items-start">
+            <span className="mr-3">•</span>
+            <span>Cut at -30% to -50% MAX</span>
+          </li>
+          <li className="flex items-start">
+            <span className="mr-3">•</span>
+            <span>If volume dies &rarr; EXIT immediately</span>
+          </li>
+          <li className="flex items-start">
+            <span className="mr-3">•</span>
+            <span>If dev/team acts weird &rarr; EXIT</span>
+          </li>
+        </ul>
+        <div className="mt-6 text-sm sm:text-base font-medium">
+          No emotional holding
         </div>
       </>
     ),
