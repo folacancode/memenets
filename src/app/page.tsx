@@ -8,7 +8,7 @@ import { cardsData } from "./cardsData";
 import ThreeBackground from "./components/ThreeBackground";
 
 const themes = {
-  red: "bg-[#FA1A30]", // Vibrant retro red
+  red: "bg-[#E6051B]", // Vibrant retro red
   blue: "bg-[#0D19F7]", // Vibrant retro blue matching screenshot
   black: "bg-[#111111]",
 };
@@ -16,7 +16,7 @@ const themes = {
 type ThemeKey = keyof typeof themes;
 
 export default function Home() {
-  const [theme, setTheme] = useState<ThemeKey>("blue");
+  const [theme, setTheme] = useState<ThemeKey>("black");
   const [soundOn, setSoundOn] = useState(false);
   const [cardIndex, setCardIndex] = useState(0);
   const [isCapturing, setIsCapturing] = useState(false);
@@ -322,7 +322,7 @@ export default function Home() {
   const currentCard = cardsData[cardIndex];
 
   return (
-    <main className="relative flex flex-col h-screen w-full overflow-hidden bg-black selection:bg-white selection:text-black">
+    <main className="relative flex flex-col h-screen w-full overflow-hidden bg-black selection:bg-[#f0f0f0] selection:text-black">
       {/* Absolute WebGL Runtime - Rendering ThreeJS Native Scene beneath UI Layer */}
       <ThreeBackground />
 
@@ -336,7 +336,7 @@ export default function Home() {
             // Play confirmation click when toggling on
             if (nextState) playClick();
           }}
-          className="absolute top-0 left-0 bg-white border-b-2 border-r-2 border-black p-[10px] w-[52px] sm:w-auto h-[52px] flex items-center justify-center uppercase text-sm sm:text-lg font-medium tracking-wide pointer-events-auto"
+          className="absolute top-0 left-0 bg-[#f0f0f0] border-b-2 border-r-2 border-black p-[10px] w-[52px] sm:w-auto h-[52px] flex items-center justify-center uppercase text-sm sm:text-lg font-medium tracking-wide pointer-events-auto"
         >
           <span className="hidden sm:inline">[SOUND: {soundOn ? "ON" : "OFF"}]</span>
           <span className="sm:hidden">
@@ -351,7 +351,7 @@ export default function Home() {
         {/* Title */}
         <button
           onClick={resetPosition}
-          className="absolute top-0 left-1/2 -translate-x-1/2 bg-white border-b-2 border-x-2 border-black p-[10px] h-[52px] flex items-center justify-center uppercase text-sm sm:text-lg font-medium tracking-wide text-center whitespace-nowrap pointer-events-auto origin-top active:scale-[0.97]"
+          className="absolute top-0 left-1/2 -translate-x-1/2 bg-[#f0f0f0] border-b-2 border-x-2 border-black p-[10px] h-[52px] flex items-center justify-center uppercase text-sm sm:text-lg font-medium tracking-wide text-center whitespace-nowrap pointer-events-auto origin-top active:scale-[0.97]"
         >
           &gt;&gt; ANT'S LAWS &lt;&lt;
         </button>
@@ -370,7 +370,7 @@ export default function Home() {
             className={`w-[52px] h-full sm:hidden ${themes[theme]} flex items-center justify-center block`}
             aria-label="Cycle theme color"
           >
-            <div className="w-3 h-3 bg-white" />
+            <div className="w-3 h-3 bg-[#f0f0f0]" />
           </button>
 
           {/* Desktop Splitting */}
@@ -385,7 +385,7 @@ export default function Home() {
                 className={`w-14 h-full ${themes[t]} flex items-center justify-center`}
                 aria-label={`Change theme to ${t}`}
               >
-                {theme === t && <div className="w-4 h-4 bg-white" />}
+                {theme === t && <div className="w-4 h-4 bg-[#f0f0f0]" />}
               </button>
             ))}
           </div>
@@ -404,23 +404,23 @@ export default function Home() {
           onPointerMove={onDragMove}
           onPointerUp={onDragEnd}
           onPointerCancel={onDragEnd}
-          className="touch-none pointer-events-auto select-none hover:cursor-grab active:cursor-grabbing shrink-0 w-[90vw] h-[480px] max-h-[70vh] sm:w-[min(62.5vh,90vw)] sm:h-[min(62.5vh,90vw)]"
+          className="touch-none pointer-events-auto select-none hover:cursor-grab active:cursor-grabbing shrink-0 w-[75vw] h-[420px] max-h-[70vh] sm:w-[min(62.5vh,90vw)] sm:h-[min(62.5vh,90vw)]"
         >
           <div
-            className={`w-full h-full ${themes[theme]} text-white flex flex-col p-6 sm:p-8 font-[family-name:var(--font-geist)] relative overflow-hidden transition-all duration-150 ease-in-out ${isFading ? 'opacity-40 scale-95 blur-[1px] translate-y-2' : 'opacity-100 scale-100 blur-0 translate-y-0'}`}
+            className={`w-full h-full ${themes[theme]} text-[#f0f0f0] flex flex-col p-6 sm:p-8 font-[family-name:var(--font-geist)] relative overflow-hidden transition-all duration-150 ease-in-out ${isFading ? 'opacity-40 scale-95 blur-[1px] translate-y-2' : 'opacity-100 scale-100 blur-0 translate-y-0'}`}
             style={{
               boxShadow: '6px 8px 22px 0px rgba(0,0,0,0.10), 25px 31px 40px 0px rgba(0,0,0,0.09), 58px 70px 55px 0px rgba(0,0,0,0.05), 103px 124px 65px 0px rgba(0,0,0,0.01)'
             }}
           >
 
             {/* Faded Background Number */}
-            <div className={`absolute inset-0 flex items-center justify-center pointer-events-none select-none text-[20rem] font-bold leading-none ${theme === 'black' ? 'opacity-[0.015]' : 'opacity-[0.04125]'}`}>
+            <div className={`absolute inset-0 flex items-center justify-center pointer-events-none select-none text-[10rem] sm:text-[20rem] font-bold leading-none ${theme === 'black' ? 'opacity-[0.015]' : 'opacity-[0.04125]'}`}>
               {currentCard.numberBg}
             </div>
 
             <div className="relative z-10 flex flex-col flex-1 h-full">
               {/* Card Header */}
-              <div className="flex justify-between items-baseline border-b border-white/50 pb-2 mb-4 tracking-wide">
+              <div className="flex justify-between items-baseline border-b border-[#f0f0f0]/50 pb-2 mb-4 tracking-wide">
                 <h2 className="text-[18px] leading-[28px] font-semibold">{currentCard.title}</h2>
               </div>
 
@@ -440,7 +440,7 @@ export default function Home() {
                     handleDownload();
                   }}
                   disabled={isCapturing}
-                  className="border-2 border-white rounded-full px-6 py-2 text-sm sm:text-base font-medium flex items-center gap-2 hover:bg-white hover:text-black transition-colors disabled:opacity-50"
+                  className="border-2 border-[#f0f0f0] rounded-full px-6 py-2 text-sm sm:text-base font-medium flex items-center gap-2 hover:bg-[#f0f0f0] hover:text-black transition-colors disabled:opacity-50"
                 >
                   {isCapturing ? <span className="font-mono tracking-widest uppercase">{">> ANT'S LAWS <<"}</span> : "Spread The Law"}
                   {!isCapturing && (
@@ -462,7 +462,7 @@ export default function Home() {
         <button
           onClick={prevCard}
           aria-label="Previous Card"
-          className="w-12 h-12 bg-white border-2 border-black flex items-center justify-center active:scale-95 transition-transform pointer-events-auto text-black"
+          className="w-12 h-12 bg-[#f0f0f0] border-2 border-black flex items-center justify-center active:scale-95 transition-transform pointer-events-auto text-black"
         >
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M9 14 4 9l5-5" />
@@ -473,7 +473,7 @@ export default function Home() {
         <button
           onClick={shuffleCard}
           aria-label="Shuffle Cards"
-          className="w-12 h-12 bg-white border-2 border-black flex items-center justify-center active:scale-95 transition-transform pointer-events-auto text-black"
+          className="w-12 h-12 bg-[#f0f0f0] border-2 border-black flex items-center justify-center active:scale-95 transition-transform pointer-events-auto text-black"
         >
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22" />
@@ -487,7 +487,7 @@ export default function Home() {
         <button
           onClick={nextCard}
           aria-label="Next Card"
-          className="w-12 h-12 bg-white border-2 border-black flex items-center justify-center active:scale-95 transition-transform pointer-events-auto text-black"
+          className="w-12 h-12 bg-[#f0f0f0] border-2 border-black flex items-center justify-center active:scale-95 transition-transform pointer-events-auto text-black"
         >
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M15 14l5-5-5-5" />
@@ -497,7 +497,7 @@ export default function Home() {
       </div>
 
       {/* Footer Marquee */}
-      <footer className="relative z-50 w-full bg-white border-t-2 border-black p-[10px] overflow-hidden flex items-center shadow-[0_-4px_0_rgba(0,0,0,0.1)]">
+      <footer className="relative z-50 w-full bg-[#f0f0f0] border-t-2 border-black p-[10px] overflow-hidden flex items-center shadow-[0_-4px_0_rgba(0,0,0,0.1)]">
         <div className="pause-on-hover w-full overflow-hidden flex">
           <div className="animate-marquee flex text-[18px] leading-[28px] font-medium w-max">
             {/* First Set */}

@@ -6,6 +6,9 @@
 }
 
 @layer base {
+  :root {
+    color-scheme: light only;
+  }
   body {
     @apply font-mono bg-black text-black;
     font-family: var(--font-dm-mono), monospace;

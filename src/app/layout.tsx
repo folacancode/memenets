@@ -27,7 +27,11 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${geist.variable} ${dmMono.variable} h-full antialiased`}
+      style={{ colorScheme: 'light only' }}
     >
+      <head>
+        <meta name="color-scheme" content="light only" />
+      </head>
       <body className="min-h-full flex flex-col font-mono text-black overflow-hidden">{children}</body>
     </html>
   );
