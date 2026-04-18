@@ -19,13 +19,25 @@ export default function Home() {
   const [cardIndex, setCardIndex] = useState(0);
   const [isCapturing, setIsCapturing] = useState(false);
   const [isFading, setIsFading] = useState(false);
+  const lastVisualTrigger = useRef(0);
 
   const handleTransition = (indexUpdater: (prev: number) => number) => {
-    if (isFading) return;
+    // 1. Advance the deck immediately so holding the button skips sequentially perfectly.
+    setCardIndex(indexUpdater);
+
+    // 2. ONLY sequence a visual physical cutover if one hasn't been fired recently.
+    // This totally isolates rapid-fire key spamming from completely freezing the Tailwind visibility bounds!
+    const now = Date.now();
+    if (now - lastVisualTrigger.current < 250) {
+      return;
+    }
+    lastVisualTrigger.current = now;
+
+    // 3. Flash the fade bounds downwards.
     setIsFading(true);
-    // 150ms structural delay smoothly mapping out the fade-out boundary before snapping the data array
+
+    // 4. Release it cleanly at 150ms exactly as the initial default bounds were configured.
     setTimeout(() => {
-      setCardIndex(indexUpdater);
       setIsFading(false);
     }, 150);
   };
@@ -185,6 +197,11 @@ export default function Home() {
     });
   };
 
+  const resetPosition = () => {
+    physicsState.current.targetX = 0;
+    physicsState.current.targetY = 0;
+  };
+
   // Keyboard navigation mappings
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -240,9 +257,12 @@ export default function Home() {
         </button>
 
         {/* Title */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 bg-white border-b-2 border-x-2 border-black p-[10px] h-[52px] flex items-center justify-center uppercase text-sm sm:text-lg font-medium tracking-wide text-center whitespace-nowrap pointer-events-auto">
+        <button
+          onClick={resetPosition}
+          className="absolute top-0 left-1/2 -translate-x-1/2 bg-white border-b-2 border-x-2 border-black p-[10px] h-[52px] flex items-center justify-center uppercase text-sm sm:text-lg font-medium tracking-wide text-center whitespace-nowrap pointer-events-auto origin-top active:scale-[0.97]"
+        >
           &gt;&gt; ANT'S LAWS &lt;&lt;
-        </div>
+        </button>
 
         {/* Theme Swatches */}
         <div className="absolute top-0 right-0 flex border-b-2 border-l-2 border-black bg-black pointer-events-auto h-[52px]">
