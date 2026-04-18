@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
+import * as htmlToImage from 'html-to-image';
 import { cardsData } from "./cardsData";
 
 const themes = {
@@ -16,14 +17,192 @@ export default function Home() {
   const [theme, setTheme] = useState<ThemeKey>("blue");
   const [soundOn, setSoundOn] = useState(false);
   const [cardIndex, setCardIndex] = useState(0);
+  const [isCapturing, setIsCapturing] = useState(false);
+  const [isFading, setIsFading] = useState(false);
+
+  const handleTransition = (indexUpdater: (prev: number) => number) => {
+    if (isFading) return;
+    setIsFading(true);
+    // 150ms structural delay smoothly mapping out the fade-out boundary before snapping the data array
+    setTimeout(() => {
+      setCardIndex(indexUpdater);
+      setIsFading(false);
+    }, 150);
+  };
+
+  const handleDownload = async () => {
+    if (!cardRef.current) return;
+    setIsCapturing(true);
+
+    const clone = cardRef.current.cloneNode(true) as HTMLDivElement;
+
+    // Wrapper to protect clone positioning from layout quirks and viewport bounds trimming
+    const wrapper = document.createElement('div');
+    wrapper.style.position = 'fixed';
+    wrapper.style.top = '0';
+    wrapper.style.left = '0';
+    wrapper.style.width = '100vw';
+    wrapper.style.height = '100vh';
+    wrapper.style.pointerEvents = 'none';
+    wrapper.style.zIndex = '-9999'; // Tucked cleanly away behind the layout layer!
+
+    // Restore raw sizing uninhibited by the physics engine bounds
+    clone.style.transform = 'none';
+    clone.style.position = 'relative';
+    clone.style.width = `${cardRef.current.offsetWidth}px`;
+    clone.style.height = 'max-content';
+    clone.style.minHeight = `${cardRef.current.offsetWidth}px`; // Force minimal 1:1 aspect ratio!
+
+    // Expand the scrolling body natively
+    const scrollDiv = clone.querySelector('.overflow-y-auto') as HTMLDivElement;
+    if (scrollDiv) {
+      scrollDiv.style.overflow = 'visible';
+      scrollDiv.classList.remove('fade-mask', 'pr-4');
+    }
+
+    const innerCard = clone.querySelector('.overflow-hidden') as HTMLDivElement;
+    if (innerCard) {
+      innerCard.classList.remove('overflow-hidden');
+      innerCard.style.height = 'max-content';
+    }
+
+    const btn = clone.querySelector('button');
+    if (btn) btn.innerHTML = `<span class="font-mono tracking-widest uppercase">>> ANT'S LAWS <<</span>`;
+
+    wrapper.appendChild(clone);
+    document.body.appendChild(wrapper);
+
+    // Wait exactly two animation frames to guarantee layout tree is generated before mapping pixels
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+    try {
+      const dataUrl = await htmlToImage.toPng(clone, {
+        pixelRatio: 4,
+      });
+
+      const link = document.createElement('a');
+      link.download = `AntsLaw-${currentCard.numberBg}.png`;
+      link.href = dataUrl;
+      link.click();
+    } catch (err) {
+      console.error('Failed to capture image', err);
+    } finally {
+      document.body.removeChild(wrapper);
+      setIsCapturing(false);
+    }
+  };
+
+  const cardRef = useRef<HTMLDivElement>(null);
+  const physicsState = useRef({
+    isDragging: false,
+    startX: 0,
+    startY: 0,
+    currentX: 0,
+    currentY: 0,
+    cursorX: 0,
+    cursorY: 0,
+    targetX: 0,
+    targetY: 0,
+    rotation: 0,
+  });
+
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el) return;
+
+    let rafId: number;
+
+    const updatePhysics = () => {
+      const s = physicsState.current;
+
+      if (s.isDragging) {
+        // Find 1:1 target based on mapped cursor offsets
+        s.targetX = s.cursorX - s.startX;
+        s.targetY = s.cursorY - s.startY;
+      }
+
+      // Constantly lerp toward target (0.12 creates a nice heavy drag constraint)
+      s.currentX += (s.targetX - s.currentX) * 0.12;
+      s.currentY += (s.targetY - s.currentY) * 0.12;
+
+      // Add a dynamic weight-tilt depending on how much the card is lagging behind the cursor
+      const targetRotation = s.isDragging ? (s.targetX - s.currentX) * 0.05 : 0;
+      s.rotation += (targetRotation - s.rotation) * 0.15;
+
+      el.style.transform = `translate3d(${s.currentX}px, ${s.currentY}px, 0) rotate(${s.rotation}deg)`;
+
+      rafId = requestAnimationFrame(updatePhysics);
+    };
+
+    rafId = requestAnimationFrame(updatePhysics);
+    return () => cancelAnimationFrame(rafId);
+  }, []);
+
+  const onDragStart = (e: React.PointerEvent) => {
+    // Only capture if not clicking a button
+    if ((e.target as HTMLElement).closest('button')) return;
+
+    const s = physicsState.current;
+    s.isDragging = true;
+
+    // Lock the delta between cursor and current transform exactly so it doesn't jump
+    s.startX = e.clientX - s.currentX;
+    s.startY = e.clientY - s.currentY;
+    s.cursorX = e.clientX;
+    s.cursorY = e.clientY;
+
+    (e.target as HTMLElement).setPointerCapture(e.pointerId);
+  };
+
+  const onDragMove = (e: React.PointerEvent) => {
+    if (physicsState.current.isDragging) {
+      physicsState.current.cursorX = e.clientX;
+      physicsState.current.cursorY = e.clientY;
+    }
+  };
+
+  const onDragEnd = (e: React.PointerEvent) => {
+    physicsState.current.isDragging = false;
+    try { (e.target as HTMLElement).releasePointerCapture(e.pointerId); } catch (err) { }
+  };
 
   const nextCard = () => {
-    setCardIndex((prev) => (prev + 1) % cardsData.length);
+    handleTransition((prev) => (prev + 1) % cardsData.length);
   };
 
   const prevCard = () => {
-    setCardIndex((prev) => (prev - 1 + cardsData.length) % cardsData.length);
+    handleTransition((prev) => (prev - 1 + cardsData.length) % cardsData.length);
   };
+
+  const shuffleCard = () => {
+    handleTransition((prev) => {
+      let newIndex = Math.floor(Math.random() * cardsData.length);
+      if (cardsData.length > 1 && newIndex === prev) {
+        newIndex = (newIndex + 1) % cardsData.length;
+      }
+      return newIndex;
+    });
+  };
+
+  // Keyboard navigation mappings
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // If the user legally tab-focuses a button, allow native web behavior to execute on space instead of override
+      if (document.activeElement?.tagName === 'BUTTON' && e.code === 'Space') return;
+
+      if (e.code === 'Space') {
+        e.preventDefault(); // Halt native window scrolling down
+        shuffleCard();
+      } else if (e.code === 'ArrowRight') {
+        nextCard();
+      } else if (e.code === 'ArrowLeft') {
+        prevCard();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const currentCard = cardsData[cardIndex];
 
@@ -82,69 +261,101 @@ export default function Home() {
       {/* Main Content Area */}
       <div className="relative z-40 flex-1 flex items-center justify-center p-4">
 
-        {/* Arrow Left (Desktop) */}
-        <button onClick={prevCard} className="hidden md:flex absolute left-8 w-12 h-12 bg-white border-2 border-black items-center justify-center font-bold text-2xl shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[2px] hover:translate-x-[2px] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] transition-all pointer-events-auto z-50">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="square" strokeLinejoin="miter">
-            <path d="M9 14l-4-4 4-4" />
-            <path d="M5 10h11a4 4 0 0 1 0 8h-1" />
-          </svg>
-        </button>
 
-        {/* Central Card */}
+        {/* Central Card Wrapper (Physics Container) */}
         {/* Note: NO TRANSITIONS on background color - matches brutalist/retro spec */}
-        <div className={`w-full max-w-lg ${themes[theme]} text-white border-none min-h-[400px] flex flex-col p-6 sm:p-8 font-[family-name:var(--font-geist)] relative overflow-hidden pointer-events-auto`}>
+        <div 
+          ref={cardRef}
+          onPointerDown={onDragStart}
+          onPointerMove={onDragMove}
+          onPointerUp={onDragEnd}
+          onPointerCancel={onDragEnd}
+          className="touch-none pointer-events-auto select-none hover:cursor-grab active:cursor-grabbing w-[min(62.5vh,90vw)] h-[min(62.5vh,90vw)] shrink-0"
+        >
+          <div
+            className={`w-full h-full ${themes[theme]} text-white flex flex-col p-6 sm:p-8 font-[family-name:var(--font-geist)] relative overflow-hidden transition-all duration-200 ease-in-out ${isFading ? 'opacity-0 scale-95 blur-sm translate-y-4' : 'opacity-100 scale-100 blur-0 translate-y-0'}`}
+            style={{
+              boxShadow: '6px 8px 22px 0px rgba(0,0,0,0.10), 25px 31px 40px 0px rgba(0,0,0,0.09), 58px 70px 55px 0px rgba(0,0,0,0.05), 103px 124px 65px 0px rgba(0,0,0,0.01)'
+            }}
+          >
 
           {/* Faded Background Number */}
-          <div className="absolute inset-0 flex items-center justify-center opacity-[0.04] pointer-events-none select-none text-[20rem] font-bold leading-none tracking-tighter">
+          <div className={`absolute inset-0 flex items-center justify-center pointer-events-none select-none text-[20rem] font-bold leading-none tracking-tighter ${theme === 'black' ? 'opacity-[0.01]' : 'opacity-[0.025]'}`}>
             {currentCard.numberBg}
           </div>
 
-          <div className="relative z-10 flex flex-col h-full">
+          <div className="relative z-10 flex flex-col flex-1 h-full">
             {/* Card Header */}
-            <div className="flex justify-between items-baseline border-b border-white/50 pb-2 mb-6 tracking-wide">
-              <h2 className="text-xl sm:text-2xl font-semibold">{currentCard.title}</h2>
-              <span className="text-lg sm:text-xl font-bold">{currentCard.number}</span>
+            <div className="flex justify-between items-baseline border-b border-white/50 pb-2 mb-4 tracking-wide">
+              <h2 className="text-[18px] leading-[28px] font-semibold">{currentCard.title}</h2>
+              <span className="text-[18px] leading-[28px] font-bold">{currentCard.number}</span>
             </div>
 
             {/* Scrollable Content inside Card */}
-            <div className="flex-1 overflow-y-auto pr-2 pb-16 fade-mask scrollbar-hide">
+            <div
+              className="flex-1 overflow-y-auto pr-4 fade-mask touch-auto select-text hover:cursor-auto"
+              onPointerDown={(e) => e.stopPropagation()}
+            >
               {currentCard.content}
             </div>
 
             {/* Bottom Button Fixed in Card */}
-            <div className="absolute bottom-6 left-0 w-full flex justify-center px-6">
-              <button className="border-2 border-white rounded-full px-6 py-2 text-sm sm:text-base font-medium flex items-center gap-2 hover:bg-white hover:text-black transition-colors">
-                Spread The Law
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M7 17l9.2-9.2M17 17V7H7" />
-                </svg>
+            <div className="pt-4 flex justify-center shrink-0 w-full relative z-20">
+              <button
+                onClick={handleDownload}
+                disabled={isCapturing}
+                className="border-2 border-white rounded-full px-6 py-2 text-sm sm:text-base font-medium flex items-center gap-2 hover:bg-white hover:text-black transition-colors disabled:opacity-50"
+              >
+                {isCapturing ? <span className="font-mono tracking-widest uppercase">{">> ANT'S LAWS <<"}</span> : "Spread The Law"}
+                {!isCapturing && (
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M5 18h4a7 7 0 0 0 7-7V7" />
+                    <polyline points="11 12 16 7 21 12" />
+                  </svg>
+                )}
               </button>
             </div>
           </div>
         </div>
-
-        {/* Arrow Right (Desktop) */}
-        <button onClick={nextCard} className="hidden md:flex absolute right-8 w-12 h-12 bg-white border-2 border-black items-center justify-center font-bold text-2xl shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[2px] hover:translate-x-[2px] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] transition-all pointer-events-auto z-50">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="square" strokeLinejoin="miter">
-            <path d="M15 14l4-4-4-4" />
-            <path d="M19 10H8a4 4 0 0 0 0 8h1" />
-          </svg>
-        </button>
+        </div>
 
       </div>
 
-      {/* Mobile Navigation Arrows (Bottom Thumb Zone overlaying grass) */}
-      <div className="md:hidden absolute bottom-20 left-0 w-full flex justify-between px-4 z-50 pointer-events-none">
-        <button onClick={prevCard} className="w-12 h-12 bg-white border-2 border-black flex items-center justify-center font-bold text-2xl shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:translate-y-[2px] active:translate-x-[2px] active:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] pointer-events-auto">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="square" strokeLinejoin="miter">
-            <path d="M9 14l-4-4 4-4" />
-            <path d="M5 10h11a4 4 0 0 1 0 8h-1" />
+      {/* Unified Navigation Cluster (Bottom Center) */}
+      <div className="absolute bottom-20 left-1/2 -translate-x-1/2 flex gap-4 z-50 pointer-events-none">
+        <button
+          onClick={prevCard}
+          aria-label="Previous Card"
+          className="w-12 h-12 bg-white border-2 border-black flex items-center justify-center shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:translate-y-[2px] active:translate-x-[2px] active:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[2px] hover:translate-x-[2px] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] transition-all pointer-events-auto text-black"
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M9 14 4 9l5-5" />
+            <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11" />
           </svg>
         </button>
-        <button onClick={nextCard} className="w-12 h-12 bg-white border-2 border-black flex items-center justify-center font-bold text-2xl shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:translate-y-[2px] active:translate-x-[2px] active:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] pointer-events-auto">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="square" strokeLinejoin="miter">
-            <path d="M15 14l4-4-4-4" />
-            <path d="M19 10H8a4 4 0 0 0 0 8h1" />
+
+        <button
+          onClick={shuffleCard}
+          aria-label="Shuffle Cards"
+          className="w-12 h-12 bg-white border-2 border-black flex items-center justify-center shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:translate-y-[2px] active:translate-x-[2px] active:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[2px] hover:translate-x-[2px] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] transition-all pointer-events-auto text-black"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22" />
+            <path d="m18 2 4 4-4 4" />
+            <path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2" />
+            <path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8" />
+            <path d="m18 14 4 4-4 4" />
+          </svg>
+        </button>
+
+        <button
+          onClick={nextCard}
+          aria-label="Next Card"
+          className="w-12 h-12 bg-white border-2 border-black flex items-center justify-center shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:translate-y-[2px] active:translate-x-[2px] active:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[2px] hover:translate-x-[2px] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] transition-all pointer-events-auto text-black"
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M15 14l5-5-5-5" />
+            <path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13" />
           </svg>
         </button>
       </div>

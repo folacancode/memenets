@@ -11,10 +11,10 @@ export const cardsData: CardData[] = [
   {
     numberBg: "01",
     number: "01/09",
-    title: "Portfolio Rules (Don't break this)",
+    title: "Portfolio Rules (Don't Break This)",
     content: (
       <>
-        <ul className="space-y-6 text-sm sm:text-base font-medium mb-8">
+        <ul className="space-y-4 text-sm sm:text-base font-medium mb-6">
           <li className="flex items-start">
             <span className="mr-3">•</span>
             <span><span className="font-bold">Max per trade:</span> 5-15% of potfolio</span>
@@ -28,8 +28,8 @@ export const cardsData: CardData[] = [
             <span><span className="font-bold">Hold 30-50% stable (USDC/ETH/SOL)</span> for opportunities</span>
           </li>
         </ul>
-        <div className="mb-4 text-sm sm:text-base font-medium">Example: ($1000)</div>
-        <ul className="space-y-6 text-sm sm:text-base font-medium pl-4">
+        <div className="mb-3 text-sm sm:text-base font-medium">Example: ($1000)</div>
+        <ul className="space-y-4 text-sm sm:text-base font-medium pl-4">
           <li className="flex items-start">
             <span className="mr-3">•</span>
             <span>5 postions of ~$150-$200 each</span>
@@ -45,26 +45,108 @@ export const cardsData: CardData[] = [
   {
     numberBg: "02",
     number: "02/09",
-    title: "Stop Loss Rules",
+    title: "Market Cap Rules",
     content: (
       <>
-        <ul className="space-y-6 text-sm sm:text-base font-medium mb-8">
+        <div className="font-bold mb-3 text-sm sm:text-base">Tier 1: $50k - $500k MC (High Risk / High Reward)</div>
+        <ul className="space-y-4 text-sm sm:text-base font-medium mb-6">
           <li className="flex items-start">
             <span className="mr-3">•</span>
-            <span>Cut at -30% to -50% MAX</span>
+            <span>Where 50x-100x lives</span>
           </li>
           <li className="flex items-start">
             <span className="mr-3">•</span>
-            <span>If volume dies &rarr; EXIT immediately</span>
+            <span>Only allocate <span className="font-bold">small size size (5% max)</span></span>
           </li>
           <li className="flex items-start">
             <span className="mr-3">•</span>
-            <span>If dev/team acts weird &rarr; EXIT</span>
+            <span>Must be <span className="font-bold">VERY</span> early</span>
           </li>
         </ul>
-        <div className="mt-8 text-sm sm:text-base font-medium">
-          No emotional holding
-        </div>
+
+        <div className="mb-3 text-sm sm:text-base font-medium">Buy ONLY if:</div>
+        <ul className="space-y-4 text-sm sm:text-base font-medium mb-6">
+          <li className="flex items-start">
+            <span className="mr-3">•</span>
+            <span>Liquidity locked</span>
+          </li>
+          <li className="flex items-start">
+            <span className="mr-3">•</span>
+            <span>No obvious scam wallet distribution</span>
+          </li>
+          <li className="flex items-start">
+            <span className="mr-3">•</span>
+            <span>Volume just starting (not peaked)</span>
+          </li>
+        </ul>
+
+        <div className="mb-3 text-sm sm:text-base font-medium">Avoid if:</div>
+        <ul className="space-y-4 text-sm sm:text-base font-medium mb-6">
+          <li className="flex items-start">
+            <span className="mr-3">•</span>
+            <span>Already trending everywhere</span>
+          </li>
+          <li className="flex items-start">
+            <span className="mr-3">•</span>
+            <span>Chart already did 5x+</span>
+          </li>
+        </ul>
+
+        <div className="font-bold mb-3 text-sm sm:text-base">Tier 2: $500k - $5M MC (Sweet Spot Risk)</div>
+        <ul className="space-y-4 text-sm sm:text-base font-medium mb-6">
+          <li className="flex items-start">
+            <span className="mr-3">•</span>
+            <span>Best balance of risk/reward</span>
+          </li>
+          <li className="flex items-start">
+            <span className="mr-3">•</span>
+            <span>Where most 10x-30x plays happen</span>
+          </li>
+        </ul>
+
+        <div className="mb-3 text-sm sm:text-base font-medium">This is your main focus</div>
+        <ul className="space-y-4 text-sm sm:text-base font-medium mb-6">
+          <li className="flex items-start">
+            <span className="mr-3">•</span>
+            <span>Allocate bigger size (10-15%)</span>
+          </li>
+        </ul>
+
+        <div className="mb-3 text-sm sm:text-base font-medium">Look for:</div>
+        <ul className="space-y-4 text-sm sm:text-base font-medium mb-6">
+          <li className="flex items-start">
+            <span className="mr-3">•</span>
+            <span>Strong narrative (AI, memes, metatrends)</span>
+          </li>
+          <li className="flex items-start">
+            <span className="mr-3">•</span>
+            <span>Growing volume</span>
+          </li>
+          <li className="flex items-start">
+            <span className="mr-3">•</span>
+            <span>Healthy pullbacks (not straight up)</span>
+          </li>
+        </ul>
+
+        <div className="font-bold mb-3 text-sm sm:text-base">Tier 3: $5M - $50M MC (Safer but lower upside)</div>
+        <ul className="space-y-4 text-sm sm:text-base font-medium mb-6">
+          <li className="flex items-start">
+            <span className="mr-3">•</span>
+            <span>Mostly 2x-10x plays</span>
+          </li>
+        </ul>
+
+        <div className="mb-3 text-sm sm:text-base font-medium">Use this for:</div>
+        <ul className="space-y-4 text-sm sm:text-base font-medium mb-6">
+          <li className="flex items-start">
+            <span className="mr-3">•</span>
+            <span>Compounding profits</span>
+          </li>
+          <li className="flex items-start">
+            <span className="mr-3">•</span>
+            <span>Safer rotations</span>
+          </li>
+        </ul>
       </>
     ),
   },
@@ -74,8 +156,8 @@ export const cardsData: CardData[] = [
     title: "Entry Rules",
     content: (
       <>
-        <div className="mb-4 text-sm sm:text-base font-medium">Only enter when:</div>
-        <ul className="space-y-6 text-sm sm:text-base font-medium mb-8">
+        <div className="mb-3 text-sm sm:text-base font-medium">Only enter when:</div>
+        <ul className="space-y-4 text-sm sm:text-base font-medium mb-6">
           <li className="flex items-start">
             <span className="mr-3">•</span>
             <span><span className="font-bold">After first pump &rarr; pullback (30-60%)</span></span>
@@ -89,8 +171,8 @@ export const cardsData: CardData[] = [
             <span>Chart is forming higher low</span>
           </li>
         </ul>
-        <div className="mb-4 text-sm sm:text-base font-medium">Never buy:</div>
-        <ul className="space-y-6 text-sm sm:text-base font-medium">
+        <div className="mb-3 text-sm sm:text-base font-medium">Never buy:</div>
+        <ul className="space-y-4 text-sm sm:text-base font-medium">
           <li className="flex items-start">
             <span className="mr-3">•</span>
             <span>Green candles</span>
@@ -109,8 +191,8 @@ export const cardsData: CardData[] = [
     title: "Exit Rules (Most Important)",
     content: (
       <>
-        <div className="mb-4 text-sm sm:text-base font-medium">You MUST take proft like this:</div>
-        <ul className="space-y-6 text-sm sm:text-base font-medium mb-8">
+        <div className="mb-3 text-sm sm:text-base font-medium">You MUST take proft like this:</div>
+        <ul className="space-y-4 text-sm sm:text-base font-medium mb-6">
           <li className="flex items-start">
             <span className="mr-3">•</span>
             <span>At <span className="font-bold">2x &rarr; take out initial capital</span></span>
@@ -124,7 +206,7 @@ export const cardsData: CardData[] = [
             <span>Let the rest ride for moonshot</span>
           </li>
         </ul>
-        <div className="mt-8 text-sm sm:text-base font-medium">
+        <div className="mt-6 text-sm sm:text-base font-medium">
           If you don't secure profit, you will round-trip gains to zero.
         </div>
       </>
@@ -133,10 +215,10 @@ export const cardsData: CardData[] = [
   {
     numberBg: "06",
     number: "06/09",
-    title: "RedFlag Checklist (Instant Avoid)",
+    title: "Red Flag Checklist (Instant Avoid)",
     content: (
       <>
-        <ul className="space-y-6 text-sm sm:text-base font-medium mb-8">
+        <ul className="space-y-4 text-sm sm:text-base font-medium mb-6">
           <li className="flex items-start">
             <span className="mr-3">•</span>
             <span>Dev holds huge supply</span>
@@ -158,7 +240,7 @@ export const cardsData: CardData[] = [
             <span>Influencers shilling late</span>
           </li>
         </ul>
-        <div className="mt-8 text-sm sm:text-base font-medium">
+        <div className="mt-6 text-sm sm:text-base font-medium">
           If 2-3 of these show up &rarr; <span className="font-bold">don't touch it</span>
         </div>
       </>
@@ -167,11 +249,11 @@ export const cardsData: CardData[] = [
   {
     numberBg: "07",
     number: "07/09",
-    title: "Rotation Strategy (How you grow)",
+    title: "Rotation Strategy (How You Grow)",
     content: (
       <>
-        <div className="mb-4 text-sm sm:text-base font-medium">This is how people win:</div>
-        <ul className="space-y-6 text-sm sm:text-base font-medium mb-8 pl-0">
+        <div className="mb-3 text-sm sm:text-base font-medium">This is how people win:</div>
+        <ul className="space-y-4 text-sm sm:text-base font-medium mb-6 pl-0">
           <li className="flex items-start gap-2">
             <span>1.</span>
             <span>Hit a <span className="font-bold">2x-5x</span></span>
@@ -202,7 +284,7 @@ export const cardsData: CardData[] = [
     title: "Timing Rule",
     content: (
       <>
-        <ul className="space-y-6 text-sm sm:text-base font-medium mb-8">
+        <ul className="space-y-4 text-sm sm:text-base font-medium mb-6">
           <li className="flex items-start border-none">
             <span className="mr-3">•</span>
             <span>When <span className="font-bold">alts are pumping hard &rarr; avoid memes</span></span>
@@ -212,7 +294,7 @@ export const cardsData: CardData[] = [
             <span>When <span className="font-bold">alts go sideways &rarr; memes run</span></span>
           </li>
         </ul>
-        <div className="mt-8 text-sm sm:text-base font-medium">
+        <div className="mt-6 text-sm sm:text-base font-medium">
           Liquidity rotation is real. Respect it.
         </div>
       </>
@@ -224,7 +306,7 @@ export const cardsData: CardData[] = [
     title: "Risk Mindset",
     content: (
       <>
-        <ul className="space-y-6 text-sm sm:text-base font-medium mb-8">
+        <ul className="space-y-4 text-sm sm:text-base font-medium mb-6">
           <li className="flex items-start">
             <span className="mr-3">•</span>
             <span>You will lose on many trades</span>

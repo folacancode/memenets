@@ -14,7 +14,7 @@ const dmMono = DM_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Fud's Laws",
+  title: "Ant's Laws",
   description: "Let these laws guide you into the arena.",
 };
 
