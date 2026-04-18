@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import * as htmlToImage from 'html-to-image';
-import { WebHaptics } from "web-haptics";
+
 import { cardsData } from "./cardsData";
 import ThreeBackground from "./components/ThreeBackground";
 
@@ -22,55 +22,90 @@ export default function Home() {
   const [isCapturing, setIsCapturing] = useState(false);
   const [isFading, setIsFading] = useState(false);
   const lastVisualTrigger = useRef(0);
-  const hapticsRef = useRef<any>(null);
+  const ambientRef = useRef<{ ctx: AudioContext; gain: GainNode } | null>(null);
 
+  // Ambient background drone — synthesized space pad
   useEffect(() => {
-    // Only initialize hardware binding on the client side
-    hapticsRef.current = new WebHaptics();
-  }, []);
-
-  const triggerHaptic = () => {
-    // Only fire hardware vibration if the globally mapped sound hook is active!
     if (soundOn) {
-      // 1. Fire Physical Motor
-      if (hapticsRef.current) {
-        hapticsRef.current.trigger([{ duration: 10 }], { intensity: 1 });
-      }
-      
-      // 2. Synthesize Audible Mechanical Sound natively
       try {
-        const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
-        if (AudioContextClass) {
-          const ctx = new AudioContextClass();
+        const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+        const masterGain = ctx.createGain();
+        masterGain.gain.setValueAtTime(0, ctx.currentTime);
+        masterGain.gain.linearRampToValueAtTime(0.035, ctx.currentTime + 3); // Very slow fade-in
+        masterGain.connect(ctx.destination);
+
+        // Three detuned oscillators for a warm, shimmering pad
+        const frequencies = [55, 82.5, 110]; // A1, E2, A2 — open fifth harmony
+        const oscs = frequencies.map((freq) => {
           const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          
-          // Rigid, low-frequency mechanical snap sound calculation
-          osc.type = 'square';
-          osc.frequency.setValueAtTime(100, ctx.currentTime);
-          osc.frequency.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.04);
-          
-          gain.gain.setValueAtTime(0.15, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.04);
-          
-          osc.start(ctx.currentTime);
-          osc.stop(ctx.currentTime + 0.04);
-        }
-      } catch (err) {
-        // Ignore audio errors (e.g. strict browser auto-play blocks)
+          const oscGain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime);
+          oscGain.gain.setValueAtTime(0.3, ctx.currentTime);
+          osc.connect(oscGain);
+          oscGain.connect(masterGain);
+          osc.start();
+
+          // Subtle slow frequency drift for organic movement
+          const lfo = ctx.createOscillator();
+          const lfoGain = ctx.createGain();
+          lfo.type = 'sine';
+          lfo.frequency.setValueAtTime(0.05 + Math.random() * 0.1, ctx.currentTime); // Very slow wobble
+          lfoGain.gain.setValueAtTime(0.5, ctx.currentTime);
+          lfo.connect(lfoGain);
+          lfoGain.connect(osc.frequency);
+          lfo.start();
+
+          return { osc, lfo };
+        });
+
+        ambientRef.current = { ctx, gain: masterGain };
+
+        return () => {
+          masterGain.gain.linearRampToValueAtTime(0, ctx.currentTime + 1.5);
+          setTimeout(() => {
+            oscs.forEach(({ osc, lfo }) => { osc.stop(); lfo.stop(); });
+            ctx.close();
+          }, 1600);
+          ambientRef.current = null;
+        };
+      } catch { }
+    } else {
+      // Clean up if toggled off
+      if (ambientRef.current) {
+        const { ctx, gain } = ambientRef.current;
+        gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 1);
+        setTimeout(() => ctx.close(), 1100);
+        ambientRef.current = null;
       }
     }
+  }, [soundOn]);
+
+
+  const playClick = () => {
+    if (!soundOn) return;
+    try {
+      const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(400, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(150, ctx.currentTime + 0.025);
+      gain.gain.setValueAtTime(0.04, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.025);
+      osc.start(ctx.currentTime);
+      osc.stop(ctx.currentTime + 0.025);
+    } catch { }
   };
 
   const handleTransition = (indexUpdater: (prev: number) => number) => {
     // 1. Advance the deck immediately so holding the button skips sequentially perfectly.
     setCardIndex(indexUpdater);
-    
+
     // 1b. Rapidly sequence physical haptics confirming the increment mechanically!
-    triggerHaptic();
+    playClick();
 
     // 2. ONLY sequence a visual physical cutover if one hasn't been fired recently.
     // This totally isolates rapid-fire key spamming from completely freezing the Tailwind visibility bounds!
@@ -132,16 +167,16 @@ export default function Home() {
 
     // Let the layout flow unconditionally into the DOM for measurement tracking
     await new Promise(r => requestAnimationFrame(r));
-    
+
     // Explicit flex stretching override mapping directly to native coordinate sizes
     if (innerCard) {
       const targetSize = cardRef.current.offsetWidth;
       // Precisely hard-map the rigid pixel sizes to force html-to-image to stretch flex children bounds properly!
       const finalHeight = Math.max(innerCard.scrollHeight, targetSize);
-      
+
       clone.style.height = `${finalHeight}px`;
       clone.style.minHeight = `${finalHeight}px`;
-      
+
       innerCard.style.height = `${finalHeight}px`;
       innerCard.style.minHeight = `${finalHeight}px`;
     }
@@ -259,7 +294,7 @@ export default function Home() {
   };
 
   const resetPosition = () => {
-    triggerHaptic();
+    playClick();
     physicsState.current.targetX = 0;
     physicsState.current.targetY = 0;
   };
@@ -298,10 +333,8 @@ export default function Home() {
           onClick={() => {
             const nextState = !soundOn;
             setSoundOn(nextState);
-            // Fire confirmation feedback when strictly toggling it on
-            if (nextState && hapticsRef.current) {
-              hapticsRef.current.trigger([{ duration: 10 }], { intensity: 1 });
-            }
+            // Play confirmation click when toggling on
+            if (nextState) playClick();
           }}
           className="absolute top-0 left-0 bg-white border-b-2 border-r-2 border-black p-[10px] w-[52px] sm:w-auto h-[52px] flex items-center justify-center uppercase text-sm sm:text-lg font-medium tracking-wide pointer-events-auto"
         >
@@ -325,13 +358,13 @@ export default function Home() {
 
         {/* Theme Swatches Array */}
         <div className="absolute top-0 right-0 flex border-b-2 border-l-2 border-black bg-black pointer-events-auto h-[52px]">
-          
+
           {/* Mobile Single Loop */}
           <button
             onClick={() => {
               const themeKeys = Object.keys(themes) as ThemeKey[];
               const nextIndex = (themeKeys.indexOf(theme) + 1) % themeKeys.length;
-              triggerHaptic();
+              playClick();
               setTheme(themeKeys[nextIndex]);
             }}
             className={`w-[52px] h-full sm:hidden ${themes[theme]} flex items-center justify-center block`}
@@ -346,7 +379,7 @@ export default function Home() {
               <button
                 key={t}
                 onClick={() => {
-                  triggerHaptic();
+                  playClick();
                   setTheme(t);
                 }}
                 className={`w-14 h-full ${themes[t]} flex items-center justify-center`}
@@ -381,7 +414,7 @@ export default function Home() {
           >
 
             {/* Faded Background Number */}
-            <div className={`absolute inset-0 flex items-center justify-center pointer-events-none select-none text-[20rem] font-bold leading-none tracking-tighter ${theme === 'black' ? 'opacity-[0.015]' : 'opacity-[0.025]'}`}>
+            <div className={`absolute inset-0 flex items-center justify-center pointer-events-none select-none text-[20rem] font-bold leading-none ${theme === 'black' ? 'opacity-[0.015]' : 'opacity-[0.04125]'}`}>
               {currentCard.numberBg}
             </div>
 
@@ -389,7 +422,6 @@ export default function Home() {
               {/* Card Header */}
               <div className="flex justify-between items-baseline border-b border-white/50 pb-2 mb-4 tracking-wide">
                 <h2 className="text-[18px] leading-[28px] font-semibold">{currentCard.title}</h2>
-                <span className="text-[18px] leading-[28px] font-bold">{currentCard.number}</span>
               </div>
 
               {/* Scrollable Content inside Card */}
@@ -404,7 +436,7 @@ export default function Home() {
               <div className="pt-4 flex justify-center shrink-0 w-full relative z-20">
                 <button
                   onClick={() => {
-                    triggerHaptic();
+                    playClick();
                     handleDownload();
                   }}
                   disabled={isCapturing}
@@ -430,7 +462,7 @@ export default function Home() {
         <button
           onClick={prevCard}
           aria-label="Previous Card"
-          className="w-12 h-12 bg-white border-2 border-black flex items-center justify-center shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:translate-y-[2px] active:translate-x-[2px] active:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[2px] hover:translate-x-[2px] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] transition-all pointer-events-auto text-black"
+          className="w-12 h-12 bg-white border-2 border-black flex items-center justify-center active:scale-95 transition-transform pointer-events-auto text-black"
         >
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M9 14 4 9l5-5" />
@@ -441,7 +473,7 @@ export default function Home() {
         <button
           onClick={shuffleCard}
           aria-label="Shuffle Cards"
-          className="w-12 h-12 bg-white border-2 border-black flex items-center justify-center shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:translate-y-[2px] active:translate-x-[2px] active:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[2px] hover:translate-x-[2px] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] transition-all pointer-events-auto text-black"
+          className="w-12 h-12 bg-white border-2 border-black flex items-center justify-center active:scale-95 transition-transform pointer-events-auto text-black"
         >
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22" />
@@ -455,7 +487,7 @@ export default function Home() {
         <button
           onClick={nextCard}
           aria-label="Next Card"
-          className="w-12 h-12 bg-white border-2 border-black flex items-center justify-center shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] active:translate-y-[2px] active:translate-x-[2px] active:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-y-[2px] hover:translate-x-[2px] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] transition-all pointer-events-auto text-black"
+          className="w-12 h-12 bg-white border-2 border-black flex items-center justify-center active:scale-95 transition-transform pointer-events-auto text-black"
         >
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <path d="M15 14l5-5-5-5" />
@@ -475,7 +507,7 @@ export default function Home() {
                   <span>&gt;&gt;</span>
                   <Link href="https://t.me/AntsJournal" target="_blank" rel="noopener noreferrer" className="hover:underline underline-offset-2">JOIN <span className="underline underline-offset-2">ANT'S JOURNAL</span> ON TELEGRAM</Link>
                   <span>&lt;&lt;</span>
-                  <span className="italic">LET THESE LAWS GUIDE YOU INTO THE ARENA</span>
+                  <span className="italic">NOT FINANCIAL ADVICE. DO YOUR OWN RESEARCH</span>
                   <span>&gt;&gt;</span>
                   <Link href="https://x.com/antsmaxxing" target="_blank" rel="noopener noreferrer" className="hover:underline underline-offset-2">FOLLOW <span className="underline underline-offset-2">ANTS</span> ON X</Link>
                   <span>&lt;&lt;</span>
@@ -494,7 +526,7 @@ export default function Home() {
                   <span>&gt;&gt;</span>
                   <Link href="https://t.me/AntsJournal" target="_blank" rel="noopener noreferrer" className="hover:underline underline-offset-2">JOIN <span className="underline underline-offset-2">ANT'S JOURNAL</span> ON TELEGRAM</Link>
                   <span>&lt;&lt;</span>
-                  <span className="italic">LET THESE LAWS GUIDE YOU INTO THE ARENA</span>
+                  <span className="italic">NOT FINANCIAL ADVICE. DO YOUR OWN RESEARCH</span>
                   <span>&gt;&gt;</span>
                   <Link href="https://x.com/antsmaxxing" target="_blank" rel="noopener noreferrer" className="hover:underline underline-offset-2">FOLLOW <span className="underline underline-offset-2">ANTS</span> ON X</Link>
                   <span>&lt;&lt;</span>

@@ -2,7 +2,6 @@ import { ReactNode } from "react";
 
 export type CardData = {
   numberBg: string;
-  number: string;
   title: string;
   content: ReactNode;
 };
@@ -10,7 +9,6 @@ export type CardData = {
 export const cardsData: CardData[] = [
   {
     numberBg: "01",
-    number: "01/09",
     title: "Portfolio Rules (Don't Break This)",
     content: (
       <>
@@ -44,7 +42,6 @@ export const cardsData: CardData[] = [
   },
   {
     numberBg: "02",
-    number: "02/09",
     title: "Market Cap Rules",
     content: (
       <>
@@ -152,7 +149,6 @@ export const cardsData: CardData[] = [
   },
   {
     numberBg: "03",
-    number: "03/09",
     title: "Entry Rules",
     content: (
       <>
@@ -187,7 +183,6 @@ export const cardsData: CardData[] = [
   },
   {
     numberBg: "04",
-    number: "04/09",
     title: "Exit Rules (Most Important)",
     content: (
       <>
@@ -214,7 +209,6 @@ export const cardsData: CardData[] = [
   },
   {
     numberBg: "05",
-    number: "05/09",
     title: "Stop Loss Rules",
     content: (
       <>
@@ -240,7 +234,6 @@ export const cardsData: CardData[] = [
   },
   {
     numberBg: "06",
-    number: "06/09",
     title: "Red Flag Checklist (Instant Avoid)",
     content: (
       <>
@@ -274,7 +267,6 @@ export const cardsData: CardData[] = [
   },
   {
     numberBg: "07",
-    number: "07/09",
     title: "Rotation Strategy (How You Grow)",
     content: (
       <>
@@ -306,7 +298,6 @@ export const cardsData: CardData[] = [
   },
   {
     numberBg: "08",
-    number: "08/09",
     title: "Timing Rule",
     content: (
       <>
@@ -328,7 +319,6 @@ export const cardsData: CardData[] = [
   },
   {
     numberBg: "09",
-    number: "09/09",
     title: "Risk Mindset",
     content: (
       <>
