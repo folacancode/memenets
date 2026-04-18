@@ -16,7 +16,7 @@ const themes = {
 type ThemeKey = keyof typeof themes;
 
 export default function Home() {
-  const [theme, setTheme] = useState<ThemeKey>("black");
+  const [theme, setTheme] = useState<ThemeKey>("blue");
   const [soundOn, setSoundOn] = useState(false);
   const [cardIndex, setCardIndex] = useState(0);
   const [isCapturing, setIsCapturing] = useState(false);
@@ -404,7 +404,7 @@ export default function Home() {
           onPointerMove={onDragMove}
           onPointerUp={onDragEnd}
           onPointerCancel={onDragEnd}
-          className="touch-none pointer-events-auto select-none hover:cursor-grab active:cursor-grabbing shrink-0 w-[75vw] h-[420px] max-h-[70vh] sm:w-[min(62.5vh,90vw)] sm:h-[min(62.5vh,90vw)]"
+          className="touch-none pointer-events-auto select-none hover:cursor-grab active:cursor-grabbing shrink-0 w-[90vw] h-[420px] max-h-[70vh] sm:w-[min(62.5vh,90vw)] sm:h-[min(62.5vh,90vw)]"
         >
           <div
             className={`w-full h-full ${themes[theme]} text-[#f0f0f0] flex flex-col p-6 sm:p-8 font-[family-name:var(--font-geist)] relative overflow-hidden transition-all duration-150 ease-in-out ${isFading ? 'opacity-40 scale-95 blur-[1px] translate-y-2' : 'opacity-100 scale-100 blur-0 translate-y-0'}`}
