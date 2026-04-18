@@ -265,7 +265,7 @@ export default function Home() {
 
         {/* Central Card Wrapper (Physics Container) */}
         {/* Note: NO TRANSITIONS on background color - matches brutalist/retro spec */}
-        <div 
+        <div
           ref={cardRef}
           onPointerDown={onDragStart}
           onPointerMove={onDragMove}
@@ -280,44 +280,44 @@ export default function Home() {
             }}
           >
 
-          {/* Faded Background Number */}
-          <div className={`absolute inset-0 flex items-center justify-center pointer-events-none select-none text-[20rem] font-bold leading-none tracking-tighter ${theme === 'black' ? 'opacity-[0.01]' : 'opacity-[0.025]'}`}>
-            {currentCard.numberBg}
-          </div>
-
-          <div className="relative z-10 flex flex-col flex-1 h-full">
-            {/* Card Header */}
-            <div className="flex justify-between items-baseline border-b border-white/50 pb-2 mb-4 tracking-wide">
-              <h2 className="text-[18px] leading-[28px] font-semibold">{currentCard.title}</h2>
-              <span className="text-[18px] leading-[28px] font-bold">{currentCard.number}</span>
+            {/* Faded Background Number */}
+            <div className={`absolute inset-0 flex items-center justify-center pointer-events-none select-none text-[20rem] font-bold leading-none tracking-tighter ${theme === 'black' ? 'opacity-[0.015]' : 'opacity-[0.025]'}`}>
+              {currentCard.numberBg}
             </div>
 
-            {/* Scrollable Content inside Card */}
-            <div
-              className="flex-1 overflow-y-auto pr-4 fade-mask touch-auto select-text hover:cursor-auto"
-              onPointerDown={(e) => e.stopPropagation()}
-            >
-              {currentCard.content}
-            </div>
+            <div className="relative z-10 flex flex-col flex-1 h-full">
+              {/* Card Header */}
+              <div className="flex justify-between items-baseline border-b border-white/50 pb-2 mb-4 tracking-wide">
+                <h2 className="text-[18px] leading-[28px] font-semibold">{currentCard.title}</h2>
+                <span className="text-[18px] leading-[28px] font-bold">{currentCard.number}</span>
+              </div>
 
-            {/* Bottom Button Fixed in Card */}
-            <div className="pt-4 flex justify-center shrink-0 w-full relative z-20">
-              <button
-                onClick={handleDownload}
-                disabled={isCapturing}
-                className="border-2 border-white rounded-full px-6 py-2 text-sm sm:text-base font-medium flex items-center gap-2 hover:bg-white hover:text-black transition-colors disabled:opacity-50"
+              {/* Scrollable Content inside Card */}
+              <div
+                className="flex-1 overflow-y-auto pr-4 fade-mask touch-auto select-text hover:cursor-auto"
+                onPointerDown={(e) => e.stopPropagation()}
               >
-                {isCapturing ? <span className="font-mono tracking-widest uppercase">{">> ANT'S LAWS <<"}</span> : "Spread The Law"}
-                {!isCapturing && (
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M5 18h4a7 7 0 0 0 7-7V7" />
-                    <polyline points="11 12 16 7 21 12" />
-                  </svg>
-                )}
-              </button>
+                {currentCard.content}
+              </div>
+
+              {/* Bottom Button Fixed in Card */}
+              <div className="pt-4 flex justify-center shrink-0 w-full relative z-20">
+                <button
+                  onClick={handleDownload}
+                  disabled={isCapturing}
+                  className="border-2 border-white rounded-full px-6 py-2 text-sm sm:text-base font-medium flex items-center gap-2 hover:bg-white hover:text-black transition-colors disabled:opacity-50"
+                >
+                  {isCapturing ? <span className="font-mono tracking-widest uppercase">{">> ANT'S LAWS <<"}</span> : "Spread The Law"}
+                  {!isCapturing && (
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M5 18h4a7 7 0 0 0 7-7V7" />
+                      <polyline points="11 12 16 7 21 12" />
+                    </svg>
+                  )}
+                </button>
+              </div>
             </div>
           </div>
-        </div>
         </div>
 
       </div>
