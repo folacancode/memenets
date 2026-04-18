@@ -17,7 +17,7 @@ export const cardsData: CardData[] = [
         <ul className="space-y-4 text-sm sm:text-base font-medium mb-6">
           <li className="flex items-start">
             <span className="mr-3">•</span>
-            <span><span className="font-bold">Max per trade:</span> 5-15% of potfolio</span>
+            <span><span className="font-bold">Max per trade:</span> 5-15% of portfolio</span>
           </li>
           <li className="flex items-start">
             <span className="mr-3">•</span>

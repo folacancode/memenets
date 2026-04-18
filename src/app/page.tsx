@@ -5,6 +5,7 @@ import Link from "next/link";
 import * as htmlToImage from 'html-to-image';
 import { WebHaptics } from "web-haptics";
 import { cardsData } from "./cardsData";
+import ThreeBackground from "./components/ThreeBackground";
 
 const themes = {
   red: "bg-[#FA1A30]", // Vibrant retro red
@@ -286,26 +287,9 @@ export default function Home() {
   const currentCard = cardsData[cardIndex];
 
   return (
-    <main className="relative flex flex-col h-screen w-full overflow-hidden sky-gradient selection:bg-white selection:text-black">
-      {/* Distant Birds Layer */}
-      <div className="absolute inset-0 pointer-events-none z-0">
-        <div className="absolute top-[30%] left-[-10%] cloud-anim text-black font-bold text-xs">v</div>
-        <div className="absolute top-[20%] left-[-20%] cloud-anim-fast text-black font-bold text-xs" style={{ animationDelay: "5s" }}>v</div>
-        <div className="absolute top-[40%] left-[-30%] cloud-anim-slow text-black font-bold text-xs">v <span className="relative -top-2 left-1">v</span></div>
-        <div className="absolute top-[25%] left-[-50%] cloud-anim text-black font-bold text-xs" style={{ animationDelay: "12s" }}>v</div>
-      </div>
-
-      {/* Ground Layer (Grass) */}
-      <div
-        className="absolute bottom-6 w-full h-[30vh] z-10"
-        style={{
-          backgroundImage: `url('/grass.png')`,
-          backgroundSize: '150px auto',
-          backgroundRepeat: 'repeat-x',
-          backgroundPosition: 'bottom',
-          imageRendering: 'pixelated', // Web 1.0 feel
-        }}
-      ></div>
+    <main className="relative flex flex-col h-screen w-full overflow-hidden bg-black selection:bg-white selection:text-black">
+      {/* Absolute WebGL Runtime - Rendering ThreeJS Native Scene beneath UI Layer */}
+      <ThreeBackground />
 
       {/* Header */}
       <header className="absolute top-0 left-0 w-full z-50 pointer-events-none">
