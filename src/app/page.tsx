@@ -64,6 +64,7 @@ export default function Home() {
     if (innerCard) {
       innerCard.classList.remove('overflow-hidden');
       innerCard.style.height = 'max-content';
+      innerCard.style.minHeight = `${cardRef.current.offsetWidth}px`;
     }
 
     const btn = clone.querySelector('button');
