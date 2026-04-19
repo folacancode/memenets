@@ -24,58 +24,129 @@ export default function Home() {
   const lastVisualTrigger = useRef(0);
   const ambientRef = useRef<{ ctx: AudioContext; gain: GainNode } | null>(null);
 
-  // Ambient background drone — synthesized space pad
+  // Oppenheimer-inspired ambient score — solo violin + string orchestra + synth
   useEffect(() => {
     if (soundOn) {
       try {
         const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
         const masterGain = ctx.createGain();
         masterGain.gain.setValueAtTime(0, ctx.currentTime);
-        masterGain.gain.linearRampToValueAtTime(0.035, ctx.currentTime + 3); // Very slow fade-in
+        masterGain.gain.linearRampToValueAtTime(0.06, ctx.currentTime + 5); // Slow cinematic fade-in
         masterGain.connect(ctx.destination);
 
-        // Three detuned oscillators for a warm, shimmering pad
-        const frequencies = [55, 82.5, 110]; // A1, E2, A2 — open fifth harmony
-        const oscs = frequencies.map((freq) => {
+        const nodes: OscillatorNode[] = [];
+
+        // Helper: create a bowed string voice with vibrato + filtering
+        const createStringVoice = (
+          freq: number,
+          vol: number,
+          vibratoRate: number,
+          vibratoDepth: number,
+          filterFreq: number,
+          filterQ: number,
+          type: OscillatorType = 'sawtooth'
+        ) => {
           const osc = ctx.createOscillator();
           const oscGain = ctx.createGain();
-          osc.type = 'sine';
+          const filter = ctx.createBiquadFilter();
+
+          osc.type = type;
           osc.frequency.setValueAtTime(freq, ctx.currentTime);
-          oscGain.gain.setValueAtTime(0.3, ctx.currentTime);
-          osc.connect(oscGain);
+          oscGain.gain.setValueAtTime(vol, ctx.currentTime);
+
+          // Bandpass filter simulates the resonant body of a bowed string
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(filterFreq, ctx.currentTime);
+          filter.Q.setValueAtTime(filterQ, ctx.currentTime);
+
+          osc.connect(filter);
+          filter.connect(oscGain);
           oscGain.connect(masterGain);
+
+          // Vibrato — critical for violin expressiveness
+          const vibrato = ctx.createOscillator();
+          const vibGain = ctx.createGain();
+          vibrato.type = 'sine';
+          vibrato.frequency.setValueAtTime(vibratoRate, ctx.currentTime);
+          vibGain.gain.setValueAtTime(vibratoDepth, ctx.currentTime);
+          vibrato.connect(vibGain);
+          vibGain.connect(osc.frequency);
+          vibrato.start();
+          nodes.push(vibrato);
+
+          // Slow intensity tremolo — the "neurotic" wavering
+          const tremolo = ctx.createOscillator();
+          const tremGain = ctx.createGain();
+          tremolo.type = 'sine';
+          tremolo.frequency.setValueAtTime(0.15 + Math.random() * 0.2, ctx.currentTime);
+          tremGain.gain.setValueAtTime(vol * 0.3, ctx.currentTime);
+          tremolo.connect(tremGain);
+          tremGain.connect(oscGain.gain);
+          tremolo.start();
+          nodes.push(tremolo);
+
           osc.start();
+          nodes.push(osc);
+        };
 
-          // Subtle slow frequency drift for organic movement
-          const lfo = ctx.createOscillator();
-          const lfoGain = ctx.createGain();
-          lfo.type = 'sine';
-          lfo.frequency.setValueAtTime(0.05 + Math.random() * 0.1, ctx.currentTime); // Very slow wobble
-          lfoGain.gain.setValueAtTime(0.5, ctx.currentTime);
-          lfo.connect(lfoGain);
-          lfoGain.connect(osc.frequency);
-          lfo.start();
+        // === SOLO VIOLIN — high, expressive, prominent ===
+        createStringVoice(659.25, 0.12, 5.5, 3.5, 2000, 2); // E5
+        createStringVoice(622.25, 0.06, 5.2, 2.8, 1800, 2.5); // Eb5 — slight dissonance, tension
 
-          return { osc, lfo };
-        });
+        // === SECOND VIOLIN — supporting, slightly lower ===
+        createStringVoice(440, 0.08, 5.0, 2.5, 1500, 1.8); // A4
+        createStringVoice(493.88, 0.05, 4.8, 2.0, 1400, 2); // B4
+
+        // === VIOLA — mid-range warmth ===
+        createStringVoice(261.63, 0.07, 4.5, 2.0, 900, 1.5); // C4
+        createStringVoice(293.66, 0.05, 4.2, 1.8, 800, 1.5); // D4
+
+        // === CELLO — deep emotional foundation ===
+        createStringVoice(130.81, 0.09, 4.0, 1.5, 500, 1.2); // C3
+        createStringVoice(110, 0.07, 3.8, 1.2, 400, 1.0); // A2
+
+        // === SYNTH SUB PAD — deep, ominous undertone ===
+        const subOsc = ctx.createOscillator();
+        const subGain = ctx.createGain();
+        const subFilter = ctx.createBiquadFilter();
+        subOsc.type = 'sine';
+        subOsc.frequency.setValueAtTime(55, ctx.currentTime); // A1 sub-bass
+        subGain.gain.setValueAtTime(0.04, ctx.currentTime);
+        subFilter.type = 'lowpass';
+        subFilter.frequency.setValueAtTime(120, ctx.currentTime);
+        subOsc.connect(subFilter);
+        subFilter.connect(subGain);
+        subGain.connect(masterGain);
+        subOsc.start();
+        nodes.push(subOsc);
+
+        // Slow filter sweep on the sub for breathing movement
+        const sweepLfo = ctx.createOscillator();
+        const sweepGain = ctx.createGain();
+        sweepLfo.type = 'sine';
+        sweepLfo.frequency.setValueAtTime(0.03, ctx.currentTime);
+        sweepGain.gain.setValueAtTime(40, ctx.currentTime);
+        sweepLfo.connect(sweepGain);
+        sweepGain.connect(subFilter.frequency);
+        sweepLfo.start();
+        nodes.push(sweepLfo);
 
         ambientRef.current = { ctx, gain: masterGain };
 
         return () => {
-          masterGain.gain.linearRampToValueAtTime(0, ctx.currentTime + 1.5);
+          masterGain.gain.linearRampToValueAtTime(0, ctx.currentTime + 3);
           setTimeout(() => {
-            oscs.forEach(({ osc, lfo }) => { osc.stop(); lfo.stop(); });
+            nodes.forEach(n => { try { n.stop(); } catch { } });
             ctx.close();
-          }, 1600);
+          }, 3200);
           ambientRef.current = null;
         };
       } catch { }
     } else {
-      // Clean up if toggled off
       if (ambientRef.current) {
         const { ctx, gain } = ambientRef.current;
-        gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 1);
-        setTimeout(() => ctx.close(), 1100);
+        gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 2);
+        setTimeout(() => ctx.close(), 2200);
         ambientRef.current = null;
       }
     }
@@ -414,7 +485,7 @@ export default function Home() {
           >
 
             {/* Faded Background Number */}
-            <div className={`absolute inset-0 flex items-center justify-center pointer-events-none select-none text-[10rem] sm:text-[20rem] font-bold leading-none ${theme === 'black' ? 'opacity-[0.015]' : 'opacity-[0.04125]'}`}>
+            <div className={`absolute inset-0 flex items-center justify-center pointer-events-none select-none text-[10rem] sm:text-[20rem] font-bold leading-none ${theme === 'black' ? 'opacity-[0.016]' : 'opacity-[0.055]'}`}>
               {currentCard.numberBg}
             </div>
 
