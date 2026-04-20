@@ -186,7 +186,7 @@ export const cardsData: CardData[] = [
     title: "Exit Rules (Most Important)",
     content: (
       <>
-        <div className="mb-3 text-sm sm:text-base font-medium">You MUST take proft like this:</div>
+        <div className="mb-3 text-sm sm:text-base font-medium">You MUST take profit like this:</div>
         <ul className="space-y-4 text-sm sm:text-base font-medium mb-6">
           <li className="flex items-start">
             <span className="mr-3">•</span>
