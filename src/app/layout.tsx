@@ -34,9 +34,10 @@ export default function RootLayout({
       <head>
         <meta name="color-scheme" content="light only" />
       </head>
-      <body className="min-h-full flex flex-col font-mono text-black overflow-hidden">{children}</body>
-      <Analytics />
-      <SpeedInsights />
+      <body className="min-h-full flex flex-col font-mono text-black overflow-hidden">{children}
+        <Analytics />
+        <SpeedInsights />
+      </body>
     </html>
   );
 }
