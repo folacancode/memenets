@@ -513,7 +513,7 @@ export default function Home() {
                   disabled={isCapturing}
                   className="border-2 border-[#f0f0f0] rounded-full px-6 py-2 text-sm sm:text-base font-medium flex items-center gap-2 hover:bg-[#f0f0f0] hover:text-black transition-colors disabled:opacity-50"
                 >
-                  {isCapturing ? <span className="font-mono tracking-widest uppercase">{">> ANT'S BOOK <<"}</span> : "Spread The Law"}
+                  {isCapturing ? <span className="font-mono tracking-widest uppercase">{">> ANT'S BOOK <<"}</span> : "Share"}
                   {!isCapturing && (
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M5 18h4a7 7 0 0 0 7-7V7" />
