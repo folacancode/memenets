@@ -9,6 +9,7 @@
   :root {
     color-scheme: light only;
   }
+
   body {
     @apply font-mono bg-black text-black;
     font-family: var(--font-dm-mono), monospace;
@@ -75,4 +76,20 @@
 
 .cloud-anim-slow {
   animation: cloudMove 180s linear infinite;
-}@keyframes cardFade { 0% { opacity: 0; filter: blur(2px); } 100% { opacity: 1; filter: blur(0); } } .animate-card-switch { animation: cardFade 0.25s ease-out forwards; }
+}
+
+@keyframes cardFade {
+  0% {
+    opacity: 0;
+    filter: blur(2px);
+  }
+
+  100% {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+.animate-card-switch {
+  animation: cardFade 0.25s ease-out forwards;
+}

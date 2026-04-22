@@ -16,8 +16,8 @@ const dmMono = DM_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Ant's Laws",
-  description: "Let these laws guide you into the arena.",
+  title: "Ant's Book",
+  description: "Playbook to stay forever stuck in profit.",
 };
 
 export default function RootLayout({
