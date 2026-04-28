@@ -580,10 +580,6 @@ export default function Home() {
                   <span>&lt;&lt;</span>
                   <span className="italic">NOT FINANCIAL ADVICE. DO YOUR OWN RESEARCH</span>
                   <span>&gt;&gt;</span>
-                  <Link href="https://x.com/antsmaxxing" target="_blank" rel="noopener noreferrer" className="hover:underline underline-offset-2">FOLLOW <span className="underline underline-offset-2">ANTS</span> ON X</Link>
-                  <span>&lt;&lt;</span>
-                  <span className="italic">STAY (HYPER)LIQUID</span>
-                  <span>&gt;&gt;</span>
                   <Link href="https://folarin.pro" target="_blank" rel="noopener noreferrer" className="hover:underline underline-offset-2">WEBSITE BY <span className="underline underline-offset-2">FOLARIN.PRO</span></Link>
                   <span>&lt;&lt;</span>
                   <span className="italic">HODL! HODL! HODL!</span>
@@ -598,10 +594,6 @@ export default function Home() {
                   <Link href="https://t.me/TTDlabs" target="_blank" rel="noopener noreferrer" className="hover:underline underline-offset-2">JOIN <span className="underline underline-offset-2">THE TRADING DESK</span> ON TELEGRAM</Link>
                   <span>&lt;&lt;</span>
                   <span className="italic">NOT FINANCIAL ADVICE. DO YOUR OWN RESEARCH</span>
-                  <span>&gt;&gt;</span>
-                  <Link href="https://x.com/antsmaxxing" target="_blank" rel="noopener noreferrer" className="hover:underline underline-offset-2">FOLLOW <span className="underline underline-offset-2">ANTS</span> ON X</Link>
-                  <span>&lt;&lt;</span>
-                  <span className="italic">STAY (HYPER)LIQUID</span>
                   <span>&gt;&gt;</span>
                   <Link href="https://folarin.pro" target="_blank" rel="noopener noreferrer" className="hover:underline underline-offset-2">WEBSITE BY <span className="underline underline-offset-2">FOLARIN.PRO</span></Link>
                   <span>&lt;&lt;</span>
