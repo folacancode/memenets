@@ -16,9 +16,9 @@ const dmMono = DM_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Ant's Book — The Playbook to Stay Forever Stuck in Profit",
-  description: "9 brutalist trading laws for crypto. Portfolio rules, entry signals, exit strategies, stop losses, and risk mindset — all in one interactive card deck.",
-  keywords: ["crypto trading", "trading rules", "meme coins", "portfolio management", "ant's book", "trading playbook", "crypto strategy"],
+  title: "Ant's Book — Playbook to Stay Forever Stuck in Profit",
+  description: "9 brutalist trading laws for crypto. Portfolio rules, entry and exit strategies, stop losses, and risk mindset — all in one interactive card deck.",
+  keywords: ["crypto trading", "trading rules", "meme coins", "portfolio management", "ants", "ant's book", "trading playbook", "antsmaxxing", "crypto strategy"],
   authors: [{ name: "Ant", url: "https://x.com/antsmaxxing" }],
   metadataBase: new URL("https://ants-book.vercel.app"),
   alternates: {
