@@ -16,8 +16,39 @@ const dmMono = DM_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Ant's Book",
-  description: "Playbook to stay forever stuck in profit.",
+  title: "Ant's Book — The Playbook to Stay Forever Stuck in Profit",
+  description: "9 brutalist trading laws for crypto. Portfolio rules, entry signals, exit strategies, stop losses, and risk mindset — all in one interactive card deck.",
+  keywords: ["crypto trading", "trading rules", "meme coins", "portfolio management", "ant's book", "trading playbook", "crypto strategy"],
+  authors: [{ name: "Ant", url: "https://x.com/antsmaxxing" }],
+  metadataBase: new URL("https://ants-book.vercel.app"),
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  openGraph: {
+    title: "Ant's Book",
+    description: "Playbook to stay forever stuck in profit.",
+    url: "https://ants-book.vercel.app",
+    siteName: "Ant's Book",
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Ant's Book",
+    description: "Playbook to stay forever stuck in profit.",
+    creator: "@antsmaxxing",
+  },
 };
 
 export default function RootLayout({
