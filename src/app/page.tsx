@@ -153,7 +153,8 @@ export default function Home() {
   }, [soundOn]);
 
 
-  const playClick = () => {
+  const playClick = (force = false) => {
+    if (!force && !soundOn) return;
     try {
       const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
       const osc = ctx.createOscillator();
@@ -403,8 +404,8 @@ export default function Home() {
           onClick={() => {
             const nextState = !soundOn;
             setSoundOn(nextState);
-            // Play confirmation click when toggling on
-            if (nextState) playClick();
+            // Play confirmation click when toggling on (force=true since state hasn't flipped yet)
+            if (nextState) playClick(true);
           }}
           className="absolute top-0 left-0 bg-[#f0f0f0] border-b-2 border-r-2 border-black p-[10px] w-[52px] sm:w-auto h-[52px] flex items-center justify-center uppercase text-sm sm:text-lg font-medium tracking-wide pointer-events-auto"
         >
