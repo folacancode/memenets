@@ -17,7 +17,7 @@ type ThemeKey = keyof typeof themes;
 
 export default function Home() {
   const [theme, setTheme] = useState<ThemeKey>("blue");
-  const [soundOn, setSoundOn] = useState(false);
+  const [soundOn, setSoundOn] = useState(true);
   const [cardIndex, setCardIndex] = useState(0);
   const [isCapturing, setIsCapturing] = useState(false);
   const [isFading, setIsFading] = useState(false);
