@@ -17,16 +17,37 @@ type ThemeKey = keyof typeof themes;
 
 export default function Home() {
   const [theme, setTheme] = useState<ThemeKey>("blue");
-  const [soundOn, setSoundOn] = useState(true);
+  const [soundOn, setSoundOn] = useState(false);
   const [cardIndex, setCardIndex] = useState(0);
   const [isCapturing, setIsCapturing] = useState(false);
   const [isFading, setIsFading] = useState(false);
   const lastVisualTrigger = useRef(0);
   const ambientRef = useRef<{ ctx: AudioContext; gain: GainNode } | null>(null);
 
+  const [audioInitialized, setAudioInitialized] = useState(false);
+
+  // Initialize audio context on first interaction if sound is enabled
+  useEffect(() => {
+    const handleFirstInteraction = () => {
+      if (soundOn && !audioInitialized) {
+        setAudioInitialized(true);
+      }
+    };
+
+    window.addEventListener('click', handleFirstInteraction, { once: true });
+    window.addEventListener('keydown', handleFirstInteraction, { once: true });
+    window.addEventListener('touchstart', handleFirstInteraction, { once: true });
+
+    return () => {
+      window.removeEventListener('click', handleFirstInteraction);
+      window.removeEventListener('keydown', handleFirstInteraction);
+      window.removeEventListener('touchstart', handleFirstInteraction);
+    };
+  }, [soundOn, audioInitialized]);
+
   // Oppenheimer-inspired ambient score — solo violin + string orchestra + synth
   useEffect(() => {
-    if (soundOn) {
+    if (soundOn && audioInitialized) {
       try {
         const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
         const masterGain = ctx.createGain();
@@ -150,11 +171,9 @@ export default function Home() {
         ambientRef.current = null;
       }
     }
-  }, [soundOn]);
+  }, [soundOn, audioInitialized]);
 
-
-  const playClick = (force = false) => {
-    if (!force && !soundOn) return;
+  const playClick = () => {
     try {
       const ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
       const osc = ctx.createOscillator();
@@ -404,8 +423,7 @@ export default function Home() {
           onClick={() => {
             const nextState = !soundOn;
             setSoundOn(nextState);
-            // Play confirmation click when toggling on (force=true since state hasn't flipped yet)
-            if (nextState) playClick(true);
+            playClick();
           }}
           className="absolute top-0 left-0 bg-[#f0f0f0] border-b-2 border-r-2 border-black p-[10px] w-[52px] sm:w-auto h-[52px] flex items-center justify-center uppercase text-sm sm:text-lg font-medium tracking-wide pointer-events-auto"
         >
@@ -576,7 +594,7 @@ export default function Home() {
               {Array(4).fill(0).map((_, i) => (
                 <div key={`first-${i}`} className="flex gap-4 pr-4 items-center whitespace-nowrap">
                   <span>&gt;&gt;</span>
-                  <Link href="https://t.me/bearrooms" target="_blank" rel="noopener noreferrer" className="hover:underline underline-offset-2">JOIN <span className="underline underline-offset-2">BEAR CAPITAL</span> ON TELEGRAM</Link>
+                  <Link href="https://t.me/antsplays" target="_blank" rel="noopener noreferrer" className="hover:underline underline-offset-2">JOIN <span className="underline underline-offset-2">ANTS GEMS</span> ON TELEGRAM</Link>
                   <span>&lt;&lt;</span>
                   <span className="italic">NOT FINANCIAL ADVICE. DO YOUR OWN RESEARCH</span>
                   <span>&gt;&gt;</span>
@@ -591,7 +609,7 @@ export default function Home() {
               {Array(4).fill(0).map((_, i) => (
                 <div key={`second-${i}`} className="flex gap-4 pr-4 items-center whitespace-nowrap overflow-hidden">
                   <span>&gt;&gt;</span>
-                  <Link href="https://t.me/bearrooms" target="_blank" rel="noopener noreferrer" className="hover:underline underline-offset-2">JOIN <span className="underline underline-offset-2">BEAR CAPITAL</span> ON TELEGRAM</Link>
+                  <Link href="https://t.me/antsplays" target="_blank" rel="noopener noreferrer" className="hover:underline underline-offset-2">JOIN <span className="underline underline-offset-2">ANTS GEMS</span> ON TELEGRAM</Link>
                   <span>&lt;&lt;</span>
                   <span className="italic">NOT FINANCIAL ADVICE. DO YOUR OWN RESEARCH</span>
                   <span>&gt;&gt;</span>
