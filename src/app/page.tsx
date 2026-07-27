@@ -599,8 +599,6 @@ export default function Home() {
                   <span className="italic">NOT FINANCIAL ADVICE. DO YOUR OWN RESEARCH</span>
                   <span>&gt;&gt;</span>
                   <Link href="https://folarinwa.framer.website" target="_blank" rel="noopener noreferrer" className="hover:underline underline-offset-2">WEBSITE BY <span className="underline underline-offset-2">FOLARIN.PRO</span></Link>
-                  <span>&lt;&lt;</span>
-                  <span className="italic">HODL! HODL! HODL!</span>
                 </div>
               ))}
             </div>
@@ -614,8 +612,6 @@ export default function Home() {
                   <span className="italic">NOT FINANCIAL ADVICE. DO YOUR OWN RESEARCH</span>
                   <span>&gt;&gt;</span>
                   <Link href="https://folarinwa.framer.website" target="_blank" rel="noopener noreferrer" className="hover:underline underline-offset-2">WEBSITE BY <span className="underline underline-offset-2">FOLARIN.PRO</span></Link>
-                  <span>&lt;&lt;</span>
-                  <span className="italic">HODL! HODL! HODL!</span>
                 </div>
               ))}
             </div>
