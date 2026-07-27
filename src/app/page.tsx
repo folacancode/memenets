@@ -593,8 +593,6 @@ export default function Home() {
             <div className="flex shrink-0">
               {Array(4).fill(0).map((_, i) => (
                 <div key={`first-${i}`} className="flex gap-4 pr-4 items-center whitespace-nowrap">
-                  <span>&gt;&gt;</span>
-                  <Link href="https://t.me/antsplays" target="_blank" rel="noopener noreferrer" className="hover:underline underline-offset-2">JOIN <span className="underline underline-offset-2">ANTS CAPITAL</span> ON TELEGRAM</Link>
                   <span>&lt;&lt;</span>
                   <span className="italic">NOT FINANCIAL ADVICE. DO YOUR OWN RESEARCH</span>
                   <span>&gt;&gt;</span>
@@ -606,8 +604,6 @@ export default function Home() {
             <div className="flex shrink-0">
               {Array(4).fill(0).map((_, i) => (
                 <div key={`second-${i}`} className="flex gap-4 pr-4 items-center whitespace-nowrap overflow-hidden">
-                  <span>&gt;&gt;</span>
-                  <Link href="https://t.me/antsplays" target="_blank" rel="noopener noreferrer" className="hover:underline underline-offset-2">JOIN <span className="underline underline-offset-2">ANTS CAPITAL</span> ON TELEGRAM</Link>
                   <span>&lt;&lt;</span>
                   <span className="italic">NOT FINANCIAL ADVICE. DO YOUR OWN RESEARCH</span>
                   <span>&gt;&gt;</span>
