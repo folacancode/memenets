@@ -16,11 +16,11 @@ const dmMono = DM_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Ant's Book — Playbook to Stay Forever Stuck in Profit",
-  description: "9 brutalist trading laws for crypto. Portfolio rules, entry and exit strategies, stop losses, and risk mindset — all in one interactive card deck.",
-  keywords: ["crypto trading", "trading rules", "meme coins", "portfolio management", "ants", "ant's book", "trading playbook", "antsmaxxing", "crypto strategy"],
-  authors: [{ name: "Ant", url: "https://x.com/antsmaxxing" }],
-  metadataBase: new URL("https://ants-book.vercel.app"),
+  title: "Memenets — Stay Forever Stuck in Profit",
+  description: "9 tenets of trading memecoins in crypto.",
+  keywords: ["crypto trading", "trading rules", "meme coins", "portfolio management", "tenet", "tenets", "trading playbook", "10x", "crypto strategy"],
+  authors: [{ name: "Folarin", url: "https://x.com/xp1foe" }],
+  metadataBase: new URL("https://memenets.vercel.app"),
   alternates: {
     canonical: "/",
   },
@@ -36,18 +36,18 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Ant's Book",
+    title: "Memenets",
     description: "Playbook to stay forever stuck in profit.",
-    url: "https://ants-book.vercel.app",
-    siteName: "Ant's Book",
+    url: "https://memenets.vercel.app",
+    siteName: "Memenets",
     locale: "en_US",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Ant's Book",
-    description: "Playbook to stay forever stuck in profit.",
-    creator: "@antsmaxxing",
+    title: "Folarin",
+    description: "Memecoin Tenets",
+    creator: "@xp1foe",
   },
 };
 
