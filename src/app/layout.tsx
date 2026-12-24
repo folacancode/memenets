@@ -49,6 +49,11 @@ export const metadata: Metadata = {
     description: "Memecoin Tenets",
     creator: "@xp1foe",
   },
+  // Dark-mode extensions (Dark Reader, Night Eye) are asked to leave the colours alone
+  other: {
+    "darkreader-lock": "true",
+    nighteye: "disabled",
+  },
 };
 
 export default function RootLayout({
